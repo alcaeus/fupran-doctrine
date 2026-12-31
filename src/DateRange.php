@@ -31,7 +31,7 @@ final class DateRange
             throw new InvalidArgumentException('The start of the date range must not be after its end.');
         }
 
-        if ($to > self::startOfDay($today ?? new DateTimeImmutable())) {
+        if ($to > self::startOfDay($today ?? LocalTime::now())) {
             throw new InvalidArgumentException('The date range must not end in the future.');
         }
 
@@ -46,7 +46,7 @@ final class DateRange
     /** The given number of days up to and including today. */
     public static function last(int $days, int $maxDays, ?DateTimeImmutable $today = null): self
     {
-        $to = self::startOfDay($today ?? new DateTimeImmutable());
+        $to = self::startOfDay($today ?? LocalTime::now());
 
         return new self($to->sub(new DateInterval(sprintf('P%dD', $days - 1))), $to, $maxDays, $to);
     }
@@ -60,7 +60,7 @@ final class DateRange
             return self::last($defaultDays, $maxDays, $today);
         }
 
-        $toDay = $to !== null ? self::parseDay($to, 'to') : self::startOfDay($today ?? new DateTimeImmutable());
+        $toDay = $to !== null ? self::parseDay($to, 'to') : self::startOfDay($today ?? LocalTime::now());
         $fromDay = $from !== null
             ? self::parseDay($from, 'from')
             : $toDay->sub(new DateInterval(sprintf('P%dD', $defaultDays - 1)));

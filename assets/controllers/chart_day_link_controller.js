@@ -21,7 +21,8 @@ export default class extends Controller {
                 }
 
                 const point = chart.data.datasets[points[0].datasetIndex].data[points[0].index]
-                const day = new Date(point.x).toISOString().slice(0, 10)
+                // Dates are formatted as Y-m-dTH:i:s
+                const day = point.x.slice(0, 10)
 
                 const url = new URL(this.urlValue, window.location.origin)
                 const current = new URLSearchParams(window.location.search)

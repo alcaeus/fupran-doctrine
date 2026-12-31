@@ -22,6 +22,12 @@ abstract class ChartJs
     protected const AVERAGE_PRICE_COLOR = '#64748b';
     protected const HIGHEST_PRICE_COLOR = '#dc2626';
 
+    /**
+     * Dates are passed to charts without a time zone, which makes the browser display them as they are instead of
+     * converting them from UTC to its own time zone (see App\LocalTime).
+     */
+    protected const DATE_FORMAT = 'Y-m-d\\TH:i:s';
+
     /** Locale for number formatting in charts. Prices are German fuel prices, so they are always formatted as such. */
     protected const LOCALE = 'de-DE';
 

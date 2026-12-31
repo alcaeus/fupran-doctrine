@@ -14,6 +14,7 @@ use App\Document\Price;
 use App\Document\Station;
 use App\Document\StationPrice;
 use App\Fuel;
+use App\LocalTime;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -276,12 +277,14 @@ class DailyPriceRepository extends AbstractRepository
             ->getIterator();
     }
 
+    /** @param DateTimeImmutable $date The instant of the report, which is stored as German time, see LocalTime */
     public function reportPrice(
         Station $station,
         Fuel $fuel,
         float $price,
         DateTimeImmutable $date,
     ): ?DailyPrice {
+        $date = LocalTime::fromInstant($date);
         $day = $date->setTime(0, 0);
         $priceDocument = new Price($date, $price);
 

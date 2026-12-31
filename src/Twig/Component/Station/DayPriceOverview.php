@@ -8,6 +8,7 @@ use App\DateRange;
 use App\Document\Partial\AbstractDailyPrice;
 use App\Document\Station;
 use App\Fuel;
+use App\LocalTime;
 use App\Repository\DailyPriceRepository;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -82,7 +83,7 @@ class DayPriceOverview
 
     public function getToday(): DateTimeImmutable
     {
-        return ($this->today ?? new DateTimeImmutable())->setTimezone(new DateTimeZone('UTC'))->setTime(0, 0);
+        return ($this->today ?? LocalTime::now())->setTimezone(new DateTimeZone('UTC'))->setTime(0, 0);
     }
 
     /** @return array<string, mixed> */

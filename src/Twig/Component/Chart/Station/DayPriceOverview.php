@@ -26,7 +26,6 @@ class DayPriceOverview extends ChartJs
         ]);
 
         $chart->setOptions([
-            'parsing' => false,
             'locale' => self::LOCALE,
             'datasets' => [
                 'line' => ['stepped' => 'before'],
@@ -40,7 +39,7 @@ class DayPriceOverview extends ChartJs
         return $chart;
     }
 
-    /** @return list<array{label: string, data: array<array{x: int, y: mixed}>}> */
+    /** @return list<array{label: string, data: array<array{x: string, y: mixed}>}> */
     private function createDatasets(): array
     {
         $datasets = [];
@@ -60,7 +59,7 @@ class DayPriceOverview extends ChartJs
      * The data spans the whole day: it starts with the opening price at midnight (if there is one) and ends with the
      * closing price at the following midnight. The line is stepped before each point (see the `stepped` option).
      *
-     * @return array{label: string, data: list<array{x: int, y: mixed}>}
+     * @return array{label: string, data: list<array{x: string, y: mixed}>}
      */
     private function createDataset(AbstractDailyPrice $dailyPrice, Fuel $fuel): array
     {
@@ -68,15 +67,15 @@ class DayPriceOverview extends ChartJs
 
         $data = [];
         if ($dailyPrice->openingPrice !== null) {
-            $data[] = ['x' => $startOfDay->getTimestamp() * 1000, 'y' => $dailyPrice->openingPrice];
+            $data[] = ['x' => $startOfDay->format(self::DATE_FORMAT), 'y' => $dailyPrice->openingPrice];
         }
 
         foreach ($dailyPrice->prices as $price) {
-            $data[] = ['x' => $price->date->getTimestamp() * 1000, 'y' => $price->price];
+            $data[] = ['x' => $price->date->format(self::DATE_FORMAT), 'y' => $price->price];
         }
 
         // TODO: show current time at most
-        $data[] = ['x' => $startOfDay->modify('+1 day')->getTimestamp() * 1000, 'y' => $dailyPrice->closingPrice];
+        $data[] = ['x' => $startOfDay->modify('+1 day')->format(self::DATE_FORMAT), 'y' => $dailyPrice->closingPrice];
 
         return [
             'label' => $fuel->getDisplayValue(),

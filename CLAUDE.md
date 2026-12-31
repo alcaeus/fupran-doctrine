@@ -53,6 +53,8 @@ There is also a **live single-price ingestion path** independent of CSV import: 
 
 ## Storage model (MongoDB / Doctrine ODM)
 
+**Time convention.** All price dates are German wall-clock time stored as if it were UTC (`App\LocalTime`), so a `day` is a German day and a source file maps to exactly one day. CSV offsets are dropped, `reportPrice()` converts instants, "today" is `LocalTime::now()`, and nothing may convert these dates to another time zone when displaying them (the kernel sets PHP's default timezone to UTC, charts get dates without a zone).
+
 Mapped documents live in `src/Document` (config: `config/packages/doctrine_mongodb.yaml`, mapping dir `src/Document`, custom `point` type → `App\Type\PointType` for GeoJSON).
 
 - **`Station`** (`Document`, `id` = UUID stored natively): `name`, `brand`, `location` (GeoJSON `Point`, `2dsphere` index via `AbstractStation`), embedded `Address`, `favorite: bool`, and embedded `LatestPrice`/`LatestPrices` (current price + rolling last-30 history per fuel, denormalized here to avoid a join for station detail pages).
