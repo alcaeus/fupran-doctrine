@@ -420,6 +420,35 @@ JSON;
         $this->assertSame(['2024-11-19', '2024-11-20', '2024-11-21'], $days);
     }
 
+    public function testDailyPriceStoredWithoutOpeningPriceHydratesAsNull(): void
+    {
+        self::insertSampleData();
+
+        $documentManager = self::getDocumentManager();
+
+        // The import pipeline omits openingPrice for days without a previous day, both in the DailyPrice collection
+        // and in the copies embedded in the station
+        $dailyPrices = $documentManager->getDocumentCollection(DailyPrice::class);
+        $dailyPrices->updateMany([], ['$unset' => ['openingPrice' => true]]);
+        $rawDailyPrice = $dailyPrices->findOne();
+        $this->assertNotNull($rawDailyPrice);
+        $documentManager->getDocumentCollection(Station::class)->updateOne(
+            [],
+            ['$set' => ['latestPrice' => ['diesel' => $rawDailyPrice]]],
+        );
+
+        $station = $documentManager->find(Station::class, self::STATION_UUID);
+        $this->assertInstanceOf(Station::class, $station);
+
+        $dailyPrice = $documentManager->getRepository(DailyPrice::class)->findOneBy([]);
+        $this->assertInstanceOf(DailyPrice::class, $dailyPrice);
+        $this->assertNull($dailyPrice->openingPrice);
+        $this->assertNull(EmbeddedDailyPrice::fromDailyPrice($dailyPrice)->openingPrice);
+
+        $this->assertNotNull($station->latestPrice?->diesel);
+        $this->assertNull($station->latestPrice->diesel->openingPrice);
+    }
+
     public function testGetPricesForStationAndFuelIsEmptyWithoutDataInRange(): void
     {
         self::insertSampleData();
