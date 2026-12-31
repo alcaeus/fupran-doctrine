@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\FileImport;
 
 use App\Document\DailyPrice;
+use App\LocalTime;
+use DateMalformedStringException;
 use Doctrine\Bundle\MongoDBBundle\APM\CommandLoggerRegistry;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use Doctrine\ODM\MongoDB\Types\BinaryUuidType;
@@ -17,7 +19,6 @@ use UnexpectedValueException;
 
 use function array_filter;
 use function sprintf;
-use function strtotime;
 use function uniqid;
 
 final class PriceReportFileImporter extends FileImporter
@@ -68,12 +69,12 @@ final class PriceReportFileImporter extends FileImporter
             throw new UnexpectedValueException('Missing "date" column in price report row.');
         }
 
-        $timestamp = strtotime($date);
-        if ($timestamp === false) {
-            throw new UnexpectedValueException(sprintf('Could not parse date "%s" in price report row.', $date));
+        try {
+            $date = new UTCDateTime(LocalTime::parse($date));
+        } catch (DateMalformedStringException $exception) {
+            throw new UnexpectedValueException(sprintf('Could not parse date "%s" in price report row.', $date), previous: $exception);
         }
 
-        $date = new UTCDateTime($timestamp * 1000);
         $stationUUID = $this->binaryUuidType->convertToDatabaseValue($rawData['station_uuid']);
         if ($stationUUID === null) {
             throw new UnexpectedValueException('Missing "station_uuid" column in price report row.');

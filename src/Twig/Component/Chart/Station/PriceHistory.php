@@ -31,7 +31,6 @@ class PriceHistory extends ChartJs
         $chart->setData(['datasets' => $datasets]);
 
         $chart->setOptions([
-            'parsing' => false,
             'locale' => self::LOCALE,
             'elements' => self::HISTORY_ELEMENTS,
             'scales' => [
@@ -43,7 +42,7 @@ class PriceHistory extends ChartJs
         return $chart;
     }
 
-    /** @return array{label: string, borderColor: string, backgroundColor: string, data: array<array{x: int, y: mixed}>} */
+    /** @return array{label: string, borderColor: string, backgroundColor: string, data: array<array{x: string, y: mixed}>} */
     private function createDataset(string $label, string $color, Closure $getPrice): array
     {
         return [
@@ -52,7 +51,7 @@ class PriceHistory extends ChartJs
             'backgroundColor' => $color,
             'data' => array_map(
                 static fn (AbstractDailyPrice $price) => [
-                    'x' => $price->day->getTimestamp() * 1000,
+                    'x' => $price->day->format(self::DATE_FORMAT),
                     'y' => $getPrice($price),
                 ],
                 [...$this->prices],

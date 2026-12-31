@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Twig\Component;
 
 use App\DateRange;
+use App\LocalTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -39,7 +40,7 @@ class DateRangePicker
 
     public function getMax(): DateTimeImmutable
     {
-        return ($this->today ?? new DateTimeImmutable())->setTimezone(new DateTimeZone('UTC'))->setTime(0, 0);
+        return ($this->today ?? LocalTime::now())->setTimezone(new DateTimeZone('UTC'))->setTime(0, 0);
     }
 
     /** @return array<string, array{from: string, to: string}> */

@@ -97,6 +97,21 @@ class ImportPriceReportsCommandTest extends KernelTestCase
         self::assertEqualsWithDelta(2.219, $bftSchmidtDayTwoDiesel['openingPrice'], 0.0001, 'openingPrice should be day one\'s diesel closingPrice for the Bft Schmidt station');
     }
 
+    public function testDaysAreGermanDaysSoSeparatelyImportedYearsDoNotShareADay(): void
+    {
+        $this->importDaysInSeparateRuns(['prices-new-year', 'prices-new-year-eve'], []);
+
+        $newYearsEve = $this->findRawDailyPrice(self::OIL_MUNICH_UUID, Fuel::Diesel, '2026-12-31');
+        self::assertIsArray($newYearsEve['prices']);
+        self::assertCount(2, $newYearsEve['prices']);
+        self::assertEqualsWithDelta(1.599, $newYearsEve['closingPrice'], 0.0001);
+
+        $newYear = $this->findRawDailyPrice(self::OIL_MUNICH_UUID, Fuel::Diesel, '2027-01-01');
+        self::assertIsArray($newYear['prices']);
+        self::assertCount(1, $newYear['prices']);
+        self::assertEqualsWithDelta(1.599, $newYear['openingPrice'], 0.0001);
+    }
+
     public function testReimportingAlreadyImportedDaysDoesNotFail(): void
     {
         $collection = self::getDocumentManager()->getDocumentCollection(DailyPrice::class);

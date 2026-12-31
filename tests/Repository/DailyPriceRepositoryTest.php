@@ -150,6 +150,26 @@ JSON;
         $this->assertInstanceOf(Station::class, $station);
     }
 
+    public function testReportedPriceBelongsToTheGermanDay(): void
+    {
+        self::insertSampleData();
+
+        $station = self::getDocumentManager()->getRepository(Station::class)->find(self::STATION_UUID);
+        $this->assertInstanceOf(Station::class, $station);
+
+        $dailyPrice = self::getContainer()->get(DailyPriceRepository::class)->reportPrice(
+            $station,
+            Fuel::Diesel,
+            1.629,
+            new DateTimeImmutable('2024-11-19T23:08:09Z'),
+        );
+
+        $this->assertInstanceOf(DailyPrice::class, $dailyPrice);
+        $this->assertSame('2024-11-20 00:00:00', $dailyPrice->day->format('Y-m-d H:i:s'));
+        $this->assertInstanceOf(Price::class, $dailyPrice->prices[0]);
+        $this->assertSame('2024-11-20 00:08:09', $dailyPrice->prices[0]->date->format('Y-m-d H:i:s'));
+    }
+
     public function testAddNewHigherPrice(): void
     {
         self::insertSampleData();
@@ -164,7 +184,7 @@ JSON;
             $station,
             Fuel::Diesel,
             1.629,
-            new DateTimeImmutable('2024-11-19T06:07:29Z'),
+            new DateTimeImmutable('2024-11-19T06:07:29+01:00'),
         );
 
         $this->assertInstanceOf(DailyPrice::class, $dailyPrice);
@@ -234,7 +254,7 @@ JSON;
             $station,
             Fuel::Diesel,
             1.529,
-            new DateTimeImmutable('2024-11-19T06:07:29Z'),
+            new DateTimeImmutable('2024-11-19T06:07:29+01:00'),
         );
 
         $this->assertInstanceOf(DailyPrice::class, $dailyPrice);
@@ -279,7 +299,7 @@ JSON;
             $station,
             Fuel::Diesel,
             1.529,
-            new DateTimeImmutable('2024-11-18T06:07:29Z'),
+            new DateTimeImmutable('2024-11-18T06:07:29+01:00'),
         );
 
         $this->assertInstanceOf(DailyPrice::class, $dailyPrice);
@@ -333,7 +353,7 @@ JSON;
             $station,
             Fuel::Diesel,
             1.529,
-            new DateTimeImmutable('2024-11-20T06:07:29Z'),
+            new DateTimeImmutable('2024-11-20T06:07:29+01:00'),
         );
 
         $this->assertInstanceOf(DailyPrice::class, $dailyPrice);
@@ -376,11 +396,11 @@ JSON;
         $this->assertInstanceOf(Station::class, $station);
 
         foreach (['2024-11-17', '2024-11-20', '2024-11-21', '2024-11-25'] as $day) {
-            $dailyPriceRepository->reportPrice($station, Fuel::Diesel, 1.529, new DateTimeImmutable($day . 'T06:07:29Z'));
+            $dailyPriceRepository->reportPrice($station, Fuel::Diesel, 1.529, new DateTimeImmutable($day . 'T06:07:29+01:00'));
         }
 
         // A different fuel on a day in range must not be returned
-        $dailyPriceRepository->reportPrice($station, Fuel::E5, 1.729, new DateTimeImmutable('2024-11-20T06:07:29Z'));
+        $dailyPriceRepository->reportPrice($station, Fuel::E5, 1.729, new DateTimeImmutable('2024-11-20T06:07:29+01:00'));
 
         $documentManager->clear();
         $station = $documentManager->find(Station::class, self::STATION_UUID);
@@ -429,8 +449,8 @@ JSON;
         $station = $documentManager->getRepository(Station::class)->find(self::STATION_UUID);
         $this->assertInstanceOf(Station::class, $station);
 
-        $dailyPriceRepository->reportPrice($station, Fuel::E5, 1.729, new DateTimeImmutable('2024-11-19T08:00:00Z'));
-        $dailyPriceRepository->reportPrice($station, Fuel::E5, 1.739, new DateTimeImmutable('2024-11-20T08:00:00Z'));
+        $dailyPriceRepository->reportPrice($station, Fuel::E5, 1.729, new DateTimeImmutable('2024-11-19T08:00:00+01:00'));
+        $dailyPriceRepository->reportPrice($station, Fuel::E5, 1.739, new DateTimeImmutable('2024-11-20T08:00:00+01:00'));
 
         $documentManager->clear();
         $station = $documentManager->find(Station::class, self::STATION_UUID);

@@ -27,7 +27,6 @@ class WeightedAverageHistory extends ChartJs
         ]);
 
         $chart->setOptions([
-            'parsing' => false,
             'locale' => self::LOCALE,
             'elements' => self::HISTORY_ELEMENTS,
             'scales' => [
@@ -42,7 +41,7 @@ class WeightedAverageHistory extends ChartJs
         return $chart;
     }
 
-    /** @return array{label: string, data: array<array{x: int, y: mixed}>} */
+    /** @return array{label: string, data: array<array{x: string, y: mixed}>} */
     private function createDataset(Fuel $fuel): array
     {
         $fuelType = $fuel->value;
@@ -53,7 +52,7 @@ class WeightedAverageHistory extends ChartJs
             'backgroundColor' => $fuel->getColor(),
             'data' => array_map(
                 static fn (AbstractDailyPrice $price): array => [
-                    'x' => $price->day->getTimestamp() * 1000,
+                    'x' => $price->day->format(self::DATE_FORMAT),
                     'y' => $price->weightedAveragePrice,
                 ],
                 [...($this->prices[$fuelType] ?? [])],
@@ -61,7 +60,7 @@ class WeightedAverageHistory extends ChartJs
         ];
     }
 
-    /** @return list<array{label: string, data: array<array{x: int, y: mixed}>}> */
+    /** @return list<array{label: string, data: array<array{x: string, y: mixed}>}> */
     private function createDatasets(): array
     {
         return array_map(

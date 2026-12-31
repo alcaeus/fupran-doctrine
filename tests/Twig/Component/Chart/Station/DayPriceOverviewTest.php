@@ -26,10 +26,10 @@ class DayPriceOverviewTest extends KernelTestCase
 
         self::assertSame(
             [
-                ['x' => self::ts('2024-11-19T00:00:00Z'), 'y' => 1.599],
-                ['x' => self::ts('2024-11-19T03:07:29Z'), 'y' => 1.569],
-                ['x' => self::ts('2024-11-19T10:00:00Z'), 'y' => 1.549],
-                ['x' => self::ts('2024-11-20T00:00:00Z'), 'y' => 1.549],
+                ['x' => '2024-11-19T00:00:00', 'y' => 1.599],
+                ['x' => '2024-11-19T03:07:29', 'y' => 1.569],
+                ['x' => '2024-11-19T10:00:00', 'y' => 1.549],
+                ['x' => '2024-11-20T00:00:00', 'y' => 1.549],
             ],
             $data,
         );
@@ -41,8 +41,8 @@ class DayPriceOverviewTest extends KernelTestCase
 
         self::assertSame(
             [
-                ['x' => self::ts('2024-11-19T03:07:29Z'), 'y' => 1.569],
-                ['x' => self::ts('2024-11-20T00:00:00Z'), 'y' => 1.569],
+                ['x' => '2024-11-19T03:07:29', 'y' => 1.569],
+                ['x' => '2024-11-20T00:00:00', 'y' => 1.569],
             ],
             $data,
         );
@@ -90,10 +90,5 @@ class DayPriceOverviewTest extends KernelTestCase
         ));
 
         return $dailyPrice;
-    }
-
-    private static function ts(string $date): int
-    {
-        return new DateTimeImmutable($date)->getTimestamp() * 1000;
     }
 }

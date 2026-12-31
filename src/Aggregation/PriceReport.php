@@ -73,6 +73,10 @@ class PriceReport
         return new Pipeline(Stage::match(...[$field => $range->toFieldQuery()]));
     }
 
+    /**
+     * Every day is assumed to be 24 hours long. This holds as dates are wall-clock time (see App\LocalTime), also on
+     * the days of daylight saving time changes.
+     */
     public static function computeWeightedAverage(): Pipeline
     {
         return new Pipeline(

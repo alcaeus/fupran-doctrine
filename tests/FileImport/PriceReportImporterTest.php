@@ -84,10 +84,10 @@ class PriceReportImporterTest extends KernelTestCase
         $bftAlsfeldDocument = $this->filterByStation($documents, self::BFT_ALSFELD_UUID)[0];
 
         self::assertInstanceOf(UTCDateTime::class, $bftAlsfeldDocument['date']);
-        // The fixture row is timestamped "2026-08-15 12:00:00+02"; UTCDateTime always
-        // reports in UTC.
+        // The fixture row is timestamped "2026-08-15 12:00:00+02"; the German time is
+        // stored as if it were UTC.
         self::assertSame(
-            '2026-08-15 10:00:00',
+            '2026-08-15 12:00:00',
             $bftAlsfeldDocument['date']->toDateTime()->format('Y-m-d H:i:s'),
         );
 
