@@ -32,7 +32,7 @@ class AbstractDailyPrice
     public Fuel $fuel;
 
     #[Field(nullable: true)]
-    public ?float $openingPrice;
+    public ?float $openingPrice = null;
 
     #[Field]
     public float $closingPrice;
